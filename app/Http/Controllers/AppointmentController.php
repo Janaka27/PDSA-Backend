@@ -128,7 +128,7 @@ class AppointmentController extends Controller
 
         $hours = floor($fullTime / 60);
         $minutes = $fullTime % 60;
-        
+
         if ($hours > 0 && $minutes > 0) {
             $formattedTime = "{$hours}h {$minutes}m";
         } elseif ($hours > 0) {
