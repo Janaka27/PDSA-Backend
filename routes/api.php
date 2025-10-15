@@ -45,5 +45,8 @@ Route::get('/appointment/show/{doctorID}/count', [AppointmentController::class, 
 Route::get('/appointment/show/{doctorID}/time', [AppointmentController::class, 'estimatedTime'])
     ->name('appointment.estimatedTime');
 
+//Change the status of appointment to 'served' when a doctor checks the patient
+Route::get('/appointment/status/{doctorID}/{patientID}', [ReceptionistController::class, 'changeAppointmentStatus'])
+    ->name('appointment.changeAppointmentStatus');
 
 
