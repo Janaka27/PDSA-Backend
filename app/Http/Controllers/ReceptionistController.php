@@ -68,6 +68,10 @@ class ReceptionistController extends Controller
         $Sub_queue = new AppointmentQueue();
         $sub_priorityQueue = new AppointmentPriorityQueue();
 
+        DB::table('appointments')->where('doctor_id', $doctorID)
+            ->update(['status' => 'reassigned', 'doctor_id' => $substitutedDoctorID->id]);
+
+
         //New doctors queue
         $appointmentDataOfSubDoc = DB::table('appointments')
             ->where('doctor_id', $substitutedDoctorID->id)
@@ -84,7 +88,6 @@ class ReceptionistController extends Controller
         }
 
         //merge 2 queues
-
         while (!$priorityQueue->isEmpty()) {
             $appt = $priorityQueue->dequeue();
             $sub_priorityQueue->enqueue($appt, $appt->priority);
@@ -101,6 +104,30 @@ class ReceptionistController extends Controller
             'new queue for new doctor' => $sub_priorityQueue->toArray(),
             'queue' => $queue->all(),
             'priority Queue' => $priorityQueue->toArray(),
+        ]);
+
+    }
+    public function changeAppointmentStatus($doctorID, $patientID): \Illuminate\Http\JsonResponse
+    {
+        DB::table('appointments')
+            ->where('doctor_id', $doctorID)
+            ->where('patient_id', $patientID)
+            ->update(['status' => 'served']);
+
+        $servedPatient = DB::table('appointments')
+            ->where('doctor_id', $doctorID)
+            ->where('patient_id', $patientID)
+            ->where('status', 'served')
+            ->first();
+
+        $servedQueue = new AppointmentQueue();
+        $servedPriorityQueue = new AppointmentPriorityQueue();
+
+        $servedPriorityQueue->enqueue($servedPatient, $servedPatient->priority);
+
+        return response()->json([
+            'message' => 'Appointment status updated',
+            'Served Queue' => $servedPriorityQueue->toArray(),
         ]);
 
     }
